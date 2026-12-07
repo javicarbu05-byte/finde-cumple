@@ -271,7 +271,7 @@ const svg=k=>`<svg viewBox="0 0 400 260" preserveAspectRatio="xMidYMid slice" ro
 document.getElementById('lockArt').innerHTML=svg('coast');
 const photo=(src,alt)=>`<img src="${src}" alt="${alt}" loading="lazy">`;
 const art=o=>o.img?photo(o.img,o.alt||''):svg(o.art);
-document.getElementById('heroArt').innerHTML=`<img src="img/portada.webp" alt="Collioure y la bahía, con los Pirineos al fondo">`;
+document.getElementById('heroArt').innerHTML=`<img src="img/portada-terraza.webp" alt="La terraza del desayuno del château, con los tejados de Ortaffa y los Pirineos al fondo">`;
 document.getElementById('hotelArt').innerHTML=svg('hotel');
 
 /* Galería del hotel: lee public/fotos/fotos.json (se genera solo en cada deploy). Sin fotos, se queda la ilustración. */
