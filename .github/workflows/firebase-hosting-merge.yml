@@ -29,16 +29,16 @@ jobs:
 
       - name: Comprobar que existe el secreto de Firebase
         env:
-          SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_ESCAPADA_ORTAFFA }}
+          SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_FINDE_CUMPLE }}
         run: |
           if [ -z "$SA" ]; then
-            echo "::error::Falta el secreto FIREBASE_SERVICE_ACCOUNT_ESCAPADA_ORTAFFA. Ejecuta 'firebase init hosting:github' (ver README)."
+            echo "::error::Falta el secreto FIREBASE_SERVICE_ACCOUNT_FINDE_CUMPLE. Ejecuta 'firebase init hosting:github' (ver README)."
             exit 1
           fi
 
       - uses: FirebaseExtended/action-hosting-deploy@v0
         with:
           repoToken: ${{ secrets.GITHUB_TOKEN }}
-          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_ESCAPADA_ORTAFFA }}
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_FINDE_CUMPLE }}
           channelId: live
-          projectId: escapada-ortaffa
+          projectId: finde-cumple

@@ -1,7 +1,7 @@
 # Escapada a Ortaffa
 
 Web estática del viaje (12–14 de febrero de 2027): juego para desbloquear el destino y el planning del fin de semana.
-Se publica en Firebase Hosting: **https://escapada-ortaffa.web.app**
+Se publica en Firebase Hosting: **https://finde-cumple.web.app**
 
 ## Estructura
 
@@ -15,7 +15,7 @@ scripts/
 .github/workflows/
   firebase-hosting-merge.yml   deploy automático en cada push a main
 firebase.json, .firebaserc     configuración de Firebase Hosting (carpeta public, sin reescrituras SPA)
-qr-escapada-ortaffa.png        QR con la URL de la web
+qr-finde-cumple.png             QR con la URL de la web
 ```
 
 ## Añadir fotos del hotel
