@@ -76,6 +76,8 @@ button{font:inherit;cursor:pointer}a{color:inherit}
 .count span{font-size:13px;color:#cfe0f4}
 .heroart{aspect-ratio:16/11;align-self:end}
 .heroart svg,.art svg,.pc .pic svg{width:100%;height:100%;display:block}
+.heroart img,.art img,.pc .pic img{width:100%;height:100%;object-fit:cover;display:block}
+.heroart{border-radius:22px 22px 0 0;overflow:hidden}
 @media(max-width:760px){.hero .wrap{grid-template-columns:1fr}.heroart{order:-1;aspect-ratio:16/10}}
 </style>
 <nav class="top" aria-label="Secciones"><div class="wrap scroll">
@@ -98,6 +100,7 @@ button{font:inherit;cursor:pointer}a{color:inherit}
 .facts li{background:var(--card);border-radius:14px;padding:12px 16px;display:flex;gap:14px}
 .facts b{flex:none;width:7.5em;color:var(--mute);font-weight:600}
 .hotel .art{aspect-ratio:4/3;border-radius:22px;overflow:hidden}
+.hotel .logo img{display:block;width:210px;height:auto;background:#fff;border-radius:14px;padding:8px 12px}
 .links{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
 @media(max-width:760px){.hotel .wrap{grid-template-columns:1fr}.facts li{flex-direction:column;gap:2px}.facts b{width:auto}}
 .gal{display:grid;gap:10px}
@@ -120,7 +123,7 @@ button{font:inherit;cursor:pointer}a{color:inherit}
 </style>
 <section class="band hotel" id="hotel"><div class="wrap">
   <div>
-    <h2>Château d'Ortaffa</h2>
+    <h2 class="logo"><img src="img/logo-chateau-ortaffa.webp" alt="Château d'Ortaffa" width="249" height="135"></h2>
     <p>Una casa medieval en lo alto del pueblo de Ortaffa, con solo cuatro habitaciones. La recepción la llevan Michelle y Alain, y lo que más destacan los huéspedes es el desayuno en la terraza, con vistas a los tejados del pueblo y a los Pirineos.</p>
     <ul class="facts">
       <li><b>Habitación</b><span>Grande Chambre Baroque</span></li>
@@ -266,7 +269,9 @@ const S={
 };
 const svg=k=>`<svg viewBox="0 0 400 260" preserveAspectRatio="xMidYMid slice" role="img" aria-hidden="true">${S[k]()}</svg>`;
 document.getElementById('lockArt').innerHTML=svg('coast');
-document.getElementById('heroArt').innerHTML=svg('castle');
+const photo=(src,alt)=>`<img src="${src}" alt="${alt}" loading="lazy">`;
+const art=o=>o.img?photo(o.img,o.alt||''):svg(o.art);
+document.getElementById('heroArt').innerHTML=`<img src="img/portada.webp" alt="Collioure y la bahía, con los Pirineos al fondo">`;
 document.getElementById('hotelArt').innerHTML=svg('hotel');
 
 /* Galería del hotel: lee public/fotos/fotos.json (se genera solo en cada deploy). Sin fotos, se queda la ilustración. */
@@ -279,11 +284,12 @@ fetch('fotos/fotos.json',{cache:'no-cache'}).then(r=>r.ok?r.json():[]).then(F=>{
   g.innerHTML=`<div class="strip" id="strip" tabindex="0" aria-label="Fotos del château${many?', desliza para ver más':''}">${F.map((f,i)=>`<button data-i="${i}" aria-label="Ampliar: ${esc(f.alt)}"><img src="${src(f)}" alt="${esc(f.alt)}"${i?' loading="lazy"':''}></button>`).join('')}</div>`+
    (many?`<div class="bar"><button id="gPrev" aria-label="Foto anterior">←</button><button id="gNext" aria-label="Foto siguiente">→</button><span class="n" id="gN" aria-live="polite"></span></div><div class="thumbs" id="thumbs">${F.map((f,i)=>`<button data-t="${i}" aria-label="Ver foto ${i+1}: ${esc(f.alt)}"><img src="${src(f)}" alt="" loading="lazy"></button>`).join('')}</div>`:'');
   const strip=document.getElementById('strip'),lb=document.getElementById('lb'),lbImg=lb.querySelector('img'),lbCap=document.getElementById('lbCap');
-  let cur=0;
+  let cur=0,tgt=null;
   const mark=()=>{if(!many)return;document.getElementById('gN').textContent=`${cur+1} / ${F.length}`;
-    document.querySelectorAll('#thumbs button').forEach((b,i)=>{b.setAttribute('aria-current',i===cur);if(i===cur)b.scrollIntoView({block:'nearest',inline:'nearest'})})};
-  const go=i=>{cur=(i+F.length)%F.length;strip.scrollTo({left:cur*strip.clientWidth,behavior:'smooth'});mark()};
-  strip.addEventListener('scroll',()=>{const i=Math.round(strip.scrollLeft/strip.clientWidth);if(i!==cur){cur=i;mark()}},{passive:true});
+    document.querySelectorAll('#thumbs button').forEach((b,i)=>{b.setAttribute('aria-current',i===cur);if(i===cur){const t=b.parentNode;t.scrollTo({left:b.offsetLeft-t.offsetLeft-(t.clientWidth-b.offsetWidth)/2,behavior:'smooth'})}})};
+  const go=i=>{cur=tgt=(i+F.length)%F.length;strip.scrollTo({left:cur*strip.clientWidth,behavior:'smooth'});mark()};
+  strip.addEventListener('scroll',()=>{const i=Math.round(strip.scrollLeft/strip.clientWidth);if(tgt!==null){if(i===tgt)tgt=null;return}if(i!==cur){cur=i;mark()}},{passive:true});
+  strip.addEventListener('scrollend',()=>{tgt=null});
   strip.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){e.preventDefault();go(cur+1)}if(e.key==='ArrowLeft'){e.preventDefault();go(cur-1)}});
   if(many){document.getElementById('gPrev').onclick=()=>go(cur-1);document.getElementById('gNext').onclick=()=>go(cur+1);
     document.getElementById('thumbs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b)go(+b.dataset.t)})}
@@ -340,7 +346,7 @@ document.getElementById('tlFri').innerHTML=li([
  ['20:30','Cena tranquila cerca','Elne y Argelès están a 5–12 minutos, y Collioure a unos 20. Reservad aunque sea viernes.']
 ]);
 const P=[
- {id:'mar',t:'Costa Vermeille',art:'coast',why:'Mar, pueblos de colores y vino de Banyuls. Es el plan más bonito si hace sol.',s:[
+ {id:'mar',t:'Costa Vermeille',art:'coast',img:'img/collioure-al-atardecer.webp',alt:'Collioure al atardecer',why:'Mar, pueblos de colores y vino de Banyuls. Es el plan más bonito si hace sol.',s:[
   ['9:30','Desayuno en la terraza','Sin prisa: es uno de los puntos fuertes de la casa.'],
   ['10:15','Collioure','El campanario junto al mar, el Château Royal y el camino de los pintores fauvistas. Comprad anchoas de Collioure.'],
   ['12:00','Fort Saint-Elme','Fortaleza sobre Collioure con vistas a toda la costa. Si está cerrada, el mirador del camino ya merece la pena.'],
@@ -379,7 +385,7 @@ const P=[
 const D=[
  {id:'costa',t:'Por la costa',art:'road',why:'La vuelta más bonita: la carretera de curvas de Banyuls hasta Portbou y comida en Cadaqués. Llegada a Barcelona hacia las 19:00.',s:[
   ['10:30','Salida del château',''],['11:15','Banyuls → Cerbère → Portbou','Miradores sobre el mar en cada curva.'],['13:30','Comida en Cadaqués','O subida a Sant Pere de Rodes.'],['17:00','Vuelta a Barcelona','Unas 2 h 15 desde Cadaqués.']]},
- {id:'mercado',t:'Mercado en Collioure',art:'coast',why:'Un último paseo por Collioure y vuelta directa por autopista.',s:[
+ {id:'mercado',t:'Mercado en Collioure',art:'coast',img:'img/collioure-desde-el-aire.webp',alt:'Collioure desde el aire',why:'Un último paseo por Collioure y vuelta directa por autopista.',s:[
   ['10:30','Salida del château',''],['11:00','Collioure','El domingo por la mañana suele haber mercado.'],['13:30','Comida junto al mar',''],['16:00','Vuelta por la AP-7','Unas 2 h hasta Barcelona.']]},
  {id:'calma',t:'Tranquilo',art:'cloister',why:'Desayuno largo, una visita corta y en casa temprano.',s:[
   ['9:30','Desayuno largo en la terraza',''],['11:00','Claustro de Elne','Si no lo visteis el viernes.'],['12:30','Vuelta a Barcelona','Llegada a la hora de comer.']]}
@@ -387,7 +393,7 @@ const D=[
 const tabs=(box,tb,list,key)=>{
   const draw=id=>{const p=list.find(x=>x.id===id)||list[0];
     document.getElementById(tb).innerHTML=list.map(x=>`<button role="tab" aria-selected="${x.id===p.id}" data-id="${x.id}">${x.t}${store.get(key)===x.id?' ★':''}</button>`).join('');
-    document.getElementById(box).innerHTML=`<div class="plan"><div><h3>${p.t}</h3><p class="why">${p.why}</p><ol class="tl">${li(p.s)}</ol><div class="pick"><button class="btn" data-pick="${p.id}">Nos quedamos con este</button>${store.get(key)===p.id?'<span class="chosen">Elegido ✓</span>':''}</div></div><div class="art">${svg(p.art)}</div></div>`;};
+    document.getElementById(box).innerHTML=`<div class="plan"><div><h3>${p.t}</h3><p class="why">${p.why}</p><ol class="tl">${li(p.s)}</ol><div class="pick"><button class="btn" data-pick="${p.id}">Nos quedamos con este</button>${store.get(key)===p.id?'<span class="chosen">Elegido ✓</span>':''}</div></div><div class="art">${art(p)}</div></div>`;};
   document.getElementById(tb).addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(b)draw(b.dataset.id)});
   document.getElementById(box).addEventListener('click',e=>{const b=e.target.closest('[data-pick]');if(b){store.set(key,b.dataset.pick);draw(b.dataset.pick)}});
   draw(store.get(key)||list[0].id);
@@ -397,7 +403,7 @@ tabs('sunBox','tabsSun',D,'ortaffa-dom');
 
 /* Lugares */
 const L=[
- ['Collioure','mar','coast','20 min','El pueblo más bonito de la costa: campanario junto al mar, castillo real, anchoas y la luz que pintó Matisse.','Collioure'],
+ ['Collioure','mar','coast','20 min','El pueblo más bonito de la costa: campanario junto al mar, castillo real, anchoas y la luz que pintó Matisse.','Collioure','img/collioure-desde-el-aire.webp'],
  ['Fort Saint-Elme','mar','fort','25 min','Fortaleza del siglo XVI sobre Collioure y Port-Vendres, con una de las mejores vistas de la Côte Vermeille.','Fort Saint-Elme Collioure'],
  ['Anse de Paulilles','mar','cove','25 min','Cala protegida con un paseo junto al mar en una antigua fábrica de dinamita.','Anse de Paulilles'],
  ['Banyuls-sur-Mer','mar','vines','30 min','Viñedos en terrazas que bajan al mar y el vino dulce de Banyuls.','Banyuls-sur-Mer'],
@@ -416,7 +422,7 @@ const F=[['todo','Todo'],['mar','Mar'],['pueblos','Pueblos'],['monte','Montaña'
 const rail=document.getElementById('rail'),fl=document.getElementById('filters');
 const enc=encodeURIComponent;
 const drawRail=f=>{fl.innerHTML=F.map(([k,n])=>`<button aria-pressed="${k===f}" data-f="${k}">${n}</button>`).join('');
-  rail.innerHTML=L.filter(x=>f==='todo'||x[1]===f).map(([n,,a,km,d,q])=>`<article class="pc"><div class="pic">${svg(a)}</div><div class="tx"><span class="km">${km} desde el château</span><h3>${n}</h3><p>${d}</p><div class="row"><a href="https://www.google.com/search?tbm=isch&q=${enc(q)}" target="_blank" rel="noopener">Ver fotos</a><a href="https://www.google.com/maps/search/?api=1&query=${enc(q)}" target="_blank" rel="noopener">Mapa</a></div></div></article>`).join('');rail.scrollTo({left:0})};
+  rail.innerHTML=L.filter(x=>f==='todo'||x[1]===f).map(([n,,a,km,d,q,im])=>`<article class="pc"><div class="pic">${im?photo(im,n):svg(a)}</div><div class="tx"><span class="km">${km} desde el château</span><h3>${n}</h3><p>${d}</p><div class="row"><a href="https://www.google.com/search?tbm=isch&q=${enc(q)}" target="_blank" rel="noopener">Ver fotos</a><a href="https://www.google.com/maps/search/?api=1&query=${enc(q)}" target="_blank" rel="noopener">Mapa</a></div></div></article>`).join('');rail.scrollTo({left:0})};
 fl.addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(b)drawRail(b.dataset.f)});
 drawRail('todo');
 const step=dir=>rail.scrollBy({left:dir*(rail.querySelector('.pc')?.offsetWidth+16||300),behavior:'smooth'});
