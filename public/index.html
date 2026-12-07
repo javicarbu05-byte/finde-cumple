@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Escapada a Ortaffa</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: cálido, juguetón y romántico; una escapada de fin de semana.
+   IDEA: un cuaderno de postales de la Côte Vermeille que se abre con un juego.
+   PICTURE: escenas ilustradas: castillo en lo alto, tejados, Pirineos nevados y mar.
+   COLOUR and TYPE: azul mediterráneo dominante, ocre de sol, bermellón como acento; DM Serif Display + Figtree.
+   LAYOUT: pantalla de juego a todo color, luego bandas a todo ancho: hotel, días, planes, postales, práctico. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1828);--ink:light-dark(#10223a,#eaf1fa);--mute:light-dark(#4d5e74,#a9b8cb);--card:light-dark(#f1f5fa,#13263d);--line:light-dark(#dbe4ef,#24405f);--sea:#14365e;--sea2:#1f5590;--sand:#f4c95d;--verm:#e2532d;--snow:#f7fbff}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"DM Serif Display",Georgia,serif;font-weight:400;line-height:1.05;text-wrap:balance;margin:0}
+h2{font-size:clamp(32px,5vw,46px)}h3{font-size:24px}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+button{font:inherit;cursor:pointer}a{color:inherit}
+:focus-visible{outline:3px solid var(--sand);outline-offset:2px}
+.btn{min-height:44px;padding:10px 18px;border-radius:999px;border:0;background:var(--verm);color:#fff;font-weight:700;text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+.ghost{background:transparent;border:2px solid currentColor;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#lock{position:fixed;inset:0;z-index:50;background:var(--sea);color:#fff;overflow:auto;display:grid;place-items:center;padding:24px 16px}
+#lock.gone{display:none}
+.lk{width:min(560px,100%);text-align:center}
+.lk .art{height:170px;margin:0 auto 10px;max-width:420px}
+.lk h1{font-size:clamp(34px,7vw,52px);margin-bottom:6px}
+.lk .sub{color:#cfe0f4;margin:0 0 22px}
+.qcard{background:#fff;color:#10223a;border-radius:20px;padding:22px;text-align:left;box-shadow:0 18px 40px rgba(0,0,0,.25)}
+.dots{display:flex;gap:8px;justify-content:center;margin-bottom:14px}
+.dots i{width:10px;height:10px;border-radius:50%;background:#ffffff55}.dots i.on{background:var(--sand)}
+.qcard h3{font-size:22px;margin-bottom:14px}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.opts button{min-height:52px;border-radius:14px;border:2px solid #dbe4ef;background:#f1f5fa;color:#10223a;font-weight:600;padding:10px}
+.opts button:hover{border-color:var(--sea2)}
+.opts button.no{border-color:var(--verm);background:#fde9e3;animation:shake .35s}
+.opts button.yes{border-color:#2a8a5a;background:#e2f5ea}
+.hint{min-height:24px;margin:12px 0 0;color:#b3401f;font-size:15px}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.reveal{text-align:center}.reveal .big{font-family:"DM Serif Display",serif;font-size:clamp(38px,8vw,60px);color:var(--sea);line-height:1;margin:8px 0}
+.reveal p{color:#4d5e74}
+@media(max-width:420px){.opts{grid-template-columns:1fr}}
+</style>
+<div id="lock" role="dialog" aria-label="Juego para desbloquear el destino">
+  <div class="lk">
+    <div class="art" id="lockArt"></div>
+    <h1>¿Adónde nos escapamos?</h1>
+    <p class="sub">Responde bien a nueve pistas y se desbloquea el destino.</p>
+    <div class="dots" id="dots"></div>
+    <div class="qcard" id="qcard"><h3>Cargando la primera pista…</h3></div>
+  </div>
+</div>
+
+<style>
+.top{position:sticky;top:0;z-index:10;background:var(--bg);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;gap:6px;align-items:center;padding:8px max(5vw,16px);overflow-x:auto;scrollbar-width:none}
+.top a{flex:none;text-decoration:none;padding:10px 12px;border-radius:999px;font-weight:600;font-size:15px}
+.top a:hover{background:var(--card)}.top .home{font-family:"DM Serif Display",serif;font-size:20px;font-weight:400;color:var(--verm)}
+.hero{background:var(--sea);color:#fff;padding-bottom:0}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:28px;align-items:end}
+.hero .kick{color:var(--sand);font-weight:700;margin:0 0 8px}
+.hero h1{font-size:clamp(40px,6.5vw,72px)}
+.hero p{color:#d5e3f3;max-width:34em}
+.count{display:flex;gap:10px;flex-wrap:wrap;margin:22px 0 28px}
+.count div{background:#ffffff18;border-radius:14px;padding:10px 14px;text-align:center;min-width:76px}
+.count b{display:block;font-size:clamp(26px,4vw,34px);font-family:"DM Serif Display",serif;font-weight:400;line-height:1}
+.count span{font-size:13px;color:#cfe0f4}
+.heroart{aspect-ratio:16/11;align-self:end}
+.heroart svg,.art svg,.pc .pic svg{width:100%;height:100%;display:block}
+@media(max-width:760px){.hero .wrap{grid-template-columns:1fr}.heroart{order:-1;aspect-ratio:16/10}}
+</style>
+<nav class="top" aria-label="Secciones"><div class="wrap scroll">
+  <a class="home" href="#inicio">Ortaffa</a><a href="#hotel">El hotel</a><a href="#viernes">Viernes</a><a href="#sabado">Sábado</a><a href="#domingo">Domingo</a><a href="#lugares">Lugares</a><a href="#practico">Práctico</a>
+</div></nav>
+
+<header class="band hero" id="inicio"><div class="wrap">
+  <div>
+    <p class="kick">12 – 14 de febrero de 2027 · Rosellón, Francia</p>
+    <h1>Un fin de semana en un castillo con vistas a los Pirineos</h1>
+    <p>Dos noches en el Château d'Ortaffa, a 1 h 50 de Barcelona, entre el mar de la Côte Vermeille y la montaña del Canigó. El sábado lo decidís vosotros: abajo tenéis varios planes.</p>
+    <div class="count" id="count" aria-live="polite"></div>
+  </div>
+  <div class="heroart" id="heroArt"></div>
+</div></header>
+
+<style>
+.hotel .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:start}
+.facts{display:grid;gap:12px;margin:18px 0 0;padding:0;list-style:none}
+.facts li{background:var(--card);border-radius:14px;padding:12px 16px;display:flex;gap:14px}
+.facts b{flex:none;width:7.5em;color:var(--mute);font-weight:600}
+.hotel .art{aspect-ratio:4/3;border-radius:22px;overflow:hidden}
+.links{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+@media(max-width:760px){.hotel .wrap{grid-template-columns:1fr}.facts li{flex-direction:column;gap:2px}.facts b{width:auto}}
+.gal{display:grid;gap:10px}
+.gal .strip{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;border-radius:22px;aspect-ratio:4/3;background:var(--card);scrollbar-width:none}
+.gal .strip::-webkit-scrollbar{display:none}
+.gal .strip button{flex:0 0 100%;scroll-snap-align:start;border:0;padding:0;background:none;cursor:zoom-in}
+.gal img{width:100%;height:100%;object-fit:cover;display:block}
+.gal .bar{display:flex;align-items:center;gap:10px}
+.gal .bar button{width:44px;height:44px;border-radius:50%;border:2px solid var(--line);background:var(--bg);color:var(--ink);font-size:18px}
+.gal .n{margin-left:auto;color:var(--mute);font-size:14px}
+.gal .thumbs{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}
+.gal .thumbs button{flex:none;width:72px;height:54px;padding:0;border:2px solid transparent;border-radius:10px;overflow:hidden;background:var(--card)}
+.gal .thumbs button[aria-current=true]{border-color:var(--verm)}
+.lb{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#050c16f2;color:#fff}
+.lb[open]{display:grid;place-items:center}.lb::backdrop{background:#000a}
+.lb img{max-width:96vw;max-height:84dvh;object-fit:contain;border-radius:8px}
+.lb button{position:absolute;width:48px;height:48px;border-radius:50%;border:2px solid #ffffff66;background:#00000055;color:#fff;font-size:22px}
+.lb .x{top:14px;right:14px}.lb .lp{left:12px;top:50%}.lb .ln{right:12px;top:50%}
+.lb p{position:absolute;bottom:10px;left:0;right:0;text-align:center;margin:0;color:#cfe0f4;font-size:15px}
+</style>
+<section class="band hotel" id="hotel"><div class="wrap">
+  <div>
+    <h2>Château d'Ortaffa</h2>
+    <p>Una casa medieval en lo alto del pueblo de Ortaffa, con solo cuatro habitaciones. La recepción la llevan Michelle y Alain, y lo que más destacan los huéspedes es el desayuno en la terraza, con vistas a los tejados del pueblo y a los Pirineos.</p>
+    <ul class="facts">
+      <li><b>Habitación</b><span>Grande Chambre Baroque</span></li>
+      <li><b>Noches</b><span>Viernes 12 y sábado 13 de febrero, con salida el domingo 14</span></li>
+      <li><b>Llegada</b><span>Antes de las 18:00, como muy tarde a las 18:30 (ya se lo hemos avisado)</span></li>
+      <li><b>Dirección</b><span>8 Rue du Château, 66560 Ortaffa</span></li>
+      <li><b>Contacto</b><span>chateau.ortaffa@gmail.com</span></li>
+    </ul>
+    <div class="links">
+      <a class="btn" href="https://www.google.com/maps/search/?api=1&query=Ch%C3%A2teau+d%27Ortaffa+8+Rue+du+Ch%C3%A2teau+Ortaffa" target="_blank" rel="noopener">Cómo llegar</a>
+      <a class="btn ghost" href="https://www.google.com/search?tbm=isch&q=Ch%C3%A2teau+d%27Ortaffa+chambres+d%27h%C3%B4tes" target="_blank" rel="noopener">Ver fotos</a>
+    </div>
+  </div>
+  <div class="gal" id="gal"><div class="art" id="hotelArt"></div></div>
+</div></section>
+<dialog class="lb" id="lb" aria-label="Foto ampliada"><button class="x" aria-label="Cerrar">×</button><img alt=""><p id="lbCap"></p><button class="lp" aria-label="Foto anterior">←</button><button class="ln" aria-label="Foto siguiente">→</button></dialog>
+
+<style>
+.day{border-top:1px solid var(--line)}
+.day .lead{color:var(--mute);max-width:42em;margin:10px 0 24px}
+.tl{list-style:none;margin:0;padding:0;display:grid;gap:0}
+.tl li{display:grid;grid-template-columns:5.2em minmax(0,1fr);gap:16px;padding:14px 0;border-bottom:1px dashed var(--line)}
+.tl time{font-family:"DM Serif Display",serif;font-size:24px;color:var(--verm);white-space:nowrap;line-height:1.1}
+.tl strong{display:block;font-size:17px}.tl span{color:var(--mute)}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:18px;scrollbar-width:thin}
+.tabs button{flex:none;min-height:44px;border-radius:999px;border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:8px 16px;font-weight:600}
+.tabs button[aria-selected=true]{background:var(--sea);border-color:var(--sea);color:#fff}
+.plan{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.8fr);gap:clamp(18px,4vw,44px);align-items:start}
+.plan .art{aspect-ratio:4/3;border-radius:20px;overflow:hidden;position:sticky;top:76px}
+.plan h3{margin-bottom:6px}.plan .why{color:var(--mute);margin:0 0 10px}
+.pick{margin-top:16px}.chosen{display:inline-block;margin-left:10px;color:#2a8a5a;font-weight:700}
+@media(max-width:760px){.plan{grid-template-columns:1fr}.plan .art{position:static;order:-1;aspect-ratio:16/9}.tl li{grid-template-columns:4.4em minmax(0,1fr)}.tl time{font-size:20px}}
+</style>
+<section class="band day" id="viernes"><div class="wrap">
+  <h2>Viernes 12 · Llegada</h2>
+  <p class="lead">Lo importante del día es llegar al château antes de las 18:00. Si salís a las 14:30 vais sobrados y os da tiempo a una parada en Elne.</p>
+  <ol class="tl" id="tlFri"></ol>
+</div></section>
+
+<section class="band day" id="sabado"><div class="wrap">
+  <h2>Sábado 13 · Elegid plan</h2>
+  <p class="lead">Es la víspera de San Valentín: reservad la cena con tiempo. Tocad un plan para verlo entero y pulsad "Nos quedamos con este".</p>
+  <div class="tabs" role="tablist" id="tabs"></div>
+  <div id="planBox"></div>
+</div></section>
+
+<section class="band day" id="domingo"><div class="wrap">
+  <h2>Domingo 14 · Vuelta a casa</h2>
+  <p class="lead">Hay que dejar la habitación por la mañana (normalmente a las 11:00; confirmadlo con Michelle). Tres formas de volver:</p>
+  <div class="tabs" role="tablist" id="tabsSun"></div>
+  <div id="sunBox"></div>
+</div></section>
+
+<style>
+.lug{background:var(--sea);color:#fff}
+.lug .lead{color:#cfe0f4;margin:10px 0 20px;max-width:42em}
+.rail{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 14px;scrollbar-width:thin}
+.pc{flex:0 0 min(300px,82vw);scroll-snap-align:start;background:#fff;color:#10223a;border-radius:18px;overflow:hidden;display:flex;flex-direction:column}
+.pc .pic{aspect-ratio:3/2}
+.pc .tx{padding:14px 16px 16px;display:flex;flex-direction:column;gap:6px;flex:1}
+.pc h3{font-size:22px}.pc .km{font-size:14px;font-weight:700;color:var(--verm)}
+.pc p{margin:0;color:#4d5e74;font-size:15px;flex:1}
+.pc .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.pc .row a{font-size:14px;min-height:40px;padding:8px 12px;border-radius:999px;background:#f1f5fa;text-decoration:none;font-weight:600;display:inline-flex;align-items:center}
+.railnav{display:flex;gap:10px;margin-bottom:14px}
+.railnav button{width:44px;height:44px;border-radius:50%;border:2px solid #ffffff66;background:transparent;color:#fff;font-size:20px}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.filters button{min-height:40px;border-radius:999px;border:2px solid #ffffff55;background:transparent;color:#fff;padding:6px 14px;font-weight:600}
+.filters button[aria-pressed=true]{background:var(--sand);border-color:var(--sand);color:#10223a}
+</style>
+<section class="band lug" id="lugares"><div class="wrap">
+  <h2>Postales de la zona</h2>
+  <p class="lead">Todos los sitios están a menos de una hora y cuarto del château. Las ilustraciones son orientativas: en "Ver fotos" tenéis las imágenes reales.</p>
+  <div class="filters" id="filters"></div>
+  <div class="railnav"><button id="prev" aria-label="Anterior">←</button><button id="next" aria-label="Siguiente">→</button></div>
+  <div class="rail" id="rail" tabindex="0" aria-label="Lugares"></div>
+</div></section>
+
+<style>
+.prac .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:20px}
+.box{background:var(--card);border-radius:18px;padding:18px 20px}
+.box h3{font-size:22px;margin-bottom:8px}.box p,.box li{color:var(--mute)}.box ul{margin:0;padding-left:18px}
+.check{list-style:none;padding:0!important;margin:0}
+.check label{display:flex;gap:10px;align-items:center;min-height:40px;color:var(--ink);cursor:pointer}
+.check input{width:20px;height:20px;accent-color:var(--verm)}
+.money{display:grid;gap:6px}.money div{display:flex;justify-content:space-between;gap:10px}.money b{white-space:nowrap}
+.money .tot{border-top:1px solid var(--line);padding-top:6px;font-weight:700;color:var(--ink)}
+footer{padding:28px max(5vw,16px) 40px;color:var(--mute);font-size:14px;text-align:center}
+footer button{background:none;border:0;color:var(--verm);text-decoration:underline;min-height:44px}
+@media(max-width:900px){.prac .grid{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band prac" id="practico"><div class="wrap">
+  <h2>Lo práctico</h2>
+  <div class="grid">
+    <div class="box"><h3>Ruta</h3><p>Barcelona → AP-7 → La Jonquera → A9 hasta Le Boulou, y de ahí unos 20 minutos por carretera hasta Ortaffa. Son unos 190 km, alrededor de 1 h 50 sin paradas. Hay peajes a los dos lados de la frontera.</p></div>
+    <div class="box"><h3>Tiempo</h3><p>En febrero suele hacer entre 6 y 15 °C, con días soleados. Lo que más se nota es la tramontana, un viento del norte que puede soplar fuerte: llevad un cortavientos y algo de abrigo para la noche.</p></div>
+    <div class="box"><h3>Qué probar</h3><ul>
+      <li>Anchoas de Collioure, en salazón o marinadas</li>
+      <li>Vino dulce de Banyuls, mejor con chocolate</li>
+      <li>Rousquilles, rosquillas glaseadas típicas del Rosellón</li>
+      <li>Cocina catalana del norte: la cargolade (caracoles a la brasa)</li>
+    </ul></div>
+    <div class="box"><h3>Por reservar</h3><ul class="check" id="todo"></ul></div>
+    <div class="box"><h3>En la maleta</h3><ul class="check" id="bag"></ul></div>
+    <div class="box"><h3>Antes de ir</h3><p>Algunos sitios, como fuertes, museos y bodegas, abren menos en invierno. La semana antes conviene revisar los horarios del plan elegido y llevar el móvil cargado para los mapas.</p></div>
+  </div>
+</div></section>
+
+<footer>Hecho para la escapada del 12 al 14 de febrero de 2027 · <button id="replay">Volver a jugar al juego del destino</button></footer>
+
+<script>
+{
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+let uid=0;
+const sky=(a,b)=>{const id='s'+(++uid);return [`<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="400" height="260" fill="url(#${id})"/>`]};
+const sun=(x,y,r=22,c='#f4c95d')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/><circle cx="${x}" cy="${y}" r="${r+12}" fill="${c}" opacity=".18"/>`;
+const pyr=(y=150,snow=true)=>`<path d="M0 ${y} L60 ${y-50} L95 ${y-28} L150 ${y-78} L205 ${y-30} L250 ${y-58} L310 ${y-18} L350 ${y-44} L400 ${y-10} V260 H0Z" fill="#3c5f8c"/>`+(snow?`<path d="M150 ${y-78} L134 ${y-54} L146 ${y-58} L156 ${y-50} L166 ${y-60} L172 ${y-58}Z M60 ${y-50} L50 ${y-36} L62 ${y-40} L70 ${y-36}Z M250 ${y-58} L238 ${y-42} L252 ${y-46} L262 ${y-40}Z" fill="#f7fbff"/>`:'')+`<path d="M0 ${y+20} L80 ${y-8} L170 ${y+14} L260 ${y-6} L400 ${y+16} V260 H0Z" fill="#2b4a73"/>`;
+const sea=(y=190)=>`<rect y="${y}" width="400" height="${260-y}" fill="#1f5590"/><path d="M20 ${y+14} h40 M120 ${y+28} h56 M240 ${y+12} h34 M300 ${y+36} h60 M60 ${y+44} h30" stroke="#ffffff66" stroke-width="3" stroke-linecap="round"/>`;
+const houses=(x,y,n=6)=>{const c=['#f4c95d','#e2532d','#f2a7a0','#9fd3c7','#fff3d6','#e89b4f'];let s='';for(let i=0;i<n;i++){const w=26+(i%3)*6,h=30+(i*7)%22,xx=x+i*30;s+=`<rect x="${xx}" y="${y-h}" width="${w}" height="${h}" fill="${c[i%c.length]}"/><path d="M${xx-3} ${y-h} L${xx+w/2} ${y-h-12} L${xx+w+3} ${y-h}Z" fill="#b8492b"/><rect x="${xx+8}" y="${y-h+10}" width="7" height="9" fill="#14365e" opacity=".55"/>`}return s};
+const castle=(x,y,s=1)=>`<g transform="translate(${x} ${y}) scale(${s})"><rect x="-60" y="-70" width="120" height="70" fill="#e9d6b0"/><rect x="-60" y="-70" width="120" height="70" fill="#000" opacity=".05"/><rect x="40" y="-110" width="34" height="110" fill="#dcc497"/><path d="M40 -110 v-10 h8 v6 h9 v-6 h8 v6 h9 v-6 h0 v10Z" fill="#dcc497"/><path d="M-60 -70 v-10 h10 v6 h12 v-6 h12 v6 h12 v-6 h12 v6 h12 v-6 h12 v6 h12 v-6 h12 v6 h12 v-6 v10Z" fill="#e9d6b0"/><rect x="50" y="-90" width="12" height="18" rx="6" fill="#14365e"/><rect x="-44" y="-50" width="14" height="20" rx="7" fill="#14365e"/><rect x="-12" y="-50" width="14" height="20" rx="7" fill="#14365e"/><rect x="18" y="-34" width="18" height="34" rx="9" fill="#7a4a2a"/><rect x="-66" y="-4" width="146" height="8" fill="#c9ad7c"/></g>`;
+const tower=(x,y)=>`<g transform="translate(${x} ${y})"><path d="M-14 0 V-80 H14 V0Z" fill="#e9d6b0"/><path d="M-18 -80 H18 V-88 H-18Z" fill="#cfb68a"/><path d="M-12 -88 Q0 -116 12 -88Z" fill="#e2532d"/><circle cx="0" cy="-62" r="5" fill="#14365e"/><path d="M-30 0 Q0 -18 40 0Z" fill="#7a6a58"/></g>`;
+const boat=(x,y,c='#e2532d')=>`<path d="M${x} ${y} h38 l-6 9 h-26Z" fill="${c}"/><path d="M${x+18} ${y} v-26 l14 22Z" fill="#fff"/>`;
+const vines=(y=170)=>{let s=`<path d="M0 ${y} Q200 ${y-30} 400 ${y} V260 H0Z" fill="#8bb36a"/>`;for(let i=0;i<9;i++)s+=`<path d="M${-40+i*55} 260 Q${100+i*30} ${y+10} ${200+i*4} ${y-6}" stroke="#4e7d3a" stroke-width="5" fill="none" stroke-dasharray="2 9" stroke-linecap="round"/>`;return s};
+const pine=(x,y,s=1)=>`<g transform="translate(${x} ${y}) scale(${s})"><rect x="-3" y="-30" width="6" height="30" fill="#6b4a2f"/><ellipse cx="0" cy="-38" rx="26" ry="12" fill="#2f6b4a"/></g>`;
+const S={
+  castle:()=>sky('#ffd9a8','#9cc6e8')+sun(320,70)+pyr(150)+`<path d="M0 230 Q120 170 230 185 Q320 192 400 170 V260 H0Z" fill="#c78f5a"/>`+houses(10,232,4)+castle(250,200,1)+pine(360,232,.9),
+  hotel:()=>sky('#ffe3b8','#a9cdea')+sun(70,64,20)+pyr(140)+`<path d="M0 205 H400 V260 H0Z" fill="#d7b98a"/><rect x="0" y="198" width="400" height="8" fill="#b8492b"/>`+[30,80,130,180,230,280,330].map(x=>`<rect x="${x}" y="206" width="8" height="40" fill="#c9ad7c"/>`).join('')+`<rect x="0" y="244" width="400" height="16" fill="#b08b5c"/><circle cx="210" cy="232" r="16" fill="#fff"/><path d="M196 232 h28" stroke="#14365e" stroke-width="3"/><rect x="250" y="226" width="34" height="6" fill="#fff"/><rect x="262" y="232" width="4" height="14" fill="#fff"/>`,
+  coast:()=>sky('#ffd2a1','#8fc1e6')+sun(80,60)+pyr(120,true)+sea(178)+`<path d="M230 260 V200 Q300 178 400 186 V260Z" fill="#c78f5a"/>`+houses(150,206,3)+tower(330,196)+boat(70,214)+boat(150,232,'#f4c95d'),
+  fort:()=>sky('#ffe0b0','#9ccbe8')+sun(330,56)+sea(200)+`<path d="M0 205 L120 120 L250 110 L400 200 V260 H0Z" fill="#9d7a52"/>`+`<path d="M150 120 l20 -22 h70 l20 22 v6 h-110Z" fill="#cfb68a"/><path d="M150 126 h110 v-6 h-110Z" fill="#b89b6c"/><rect x="198" y="88" width="16" height="12" fill="#cfb68a"/>`+pine(60,200,.8),
+  vines:()=>sky('#ffe0b8','#a7d0ec')+sun(300,64)+sea(150)+vines(170)+`<rect x="40" y="132" width="40" height="22" fill="#fff3d6"/><path d="M36 132 L60 120 L84 132Z" fill="#b8492b"/>`,
+  bridge:()=>sky('#e6f0fa','#a8cbe8')+pyr(140,true)+`<path d="M0 215 Q200 205 400 215 V260 H0Z" fill="#2f6f9e"/><path d="M40 210 Q200 70 360 210 h-26 Q200 104 66 210Z" fill="#d8c19a"/><path d="M40 210 h320" stroke="#b89b6c" stroke-width="6"/>`+pine(20,230,.8)+pine(380,232,.9),
+  village:()=>sky('#ffd8b0','#a2c9e8')+sun(70,60)+pyr(150)+`<path d="M60 260 Q200 120 340 260Z" fill="#9b7f5c"/>`+houses(110,215,5)+castle(200,150,.55),
+  cloister:()=>sky('#f3e7d3','#e9dcc5')+`<rect y="200" width="400" height="60" fill="#d3bd96"/>`+[0,1,2,3,4,5].map(i=>`<g transform="translate(${20+i*64} 0)"><rect x="0" y="110" width="10" height="90" fill="#cdb48a"/><rect x="54" y="110" width="10" height="90" fill="#cdb48a"/><path d="M0 110 Q32 60 64 110" fill="none" stroke="#cdb48a" stroke-width="10"/></g>`).join('')+`<rect x="0" y="60" width="400" height="20" fill="#cdb48a"/><circle cx="200" cy="232" r="14" fill="#8bb36a"/>`,
+  cellar:()=>sky('#3a2a22','#1f1612')+`<rect y="210" width="400" height="50" fill="#2a1d16"/><ellipse cx="200" cy="140" rx="120" ry="78" fill="#7a4a2a"/>`+[0,1,2,3].map(i=>`<ellipse cx="200" cy="140" rx="${120-i*30}" ry="${78-i*20}" fill="none" stroke="#3a2a22" stroke-width="6"/>`).join('')+`<rect x="70" y="210" width="260" height="10" fill="#4a3324"/>`,
+  rocks:()=>sky('#ffd7a6','#f2b987')+sun(320,60,24,'#fff1c9')+pyr(150,true)+`<path d="M30 260 L50 150 L62 170 L80 110 L96 160 L112 128 L130 175 L150 120 L168 170 L184 140 L204 260Z" fill="#e8d3ad"/><path d="M200 260 L222 160 L238 120 L252 170 L270 130 L288 180 L306 150 L330 260Z" fill="#d9bf92"/>`+[56,88,148,240,280].map(x=>`<ellipse cx="${x}" cy="${x%2?112:122}" rx="10" ry="6" fill="#4e7d3a"/>`).join(''),
+  train:()=>sky('#e8f1fa','#b9d5ee')+pyr(130,true)+`<path d="M0 260 V200 H400 V260Z" fill="#2b4a73"/>`+[0,1,2,3,4].map(i=>`<path d="M${i*90} 260 V180 Q${i*90+45} 140 ${i*90+90} 180 V260Z" fill="#b89b6c"/>`).join('')+`<rect x="0" y="170" width="400" height="10" fill="#9c8058"/><rect x="120" y="138" width="90" height="32" rx="6" fill="#f4c95d"/><rect x="214" y="138" width="90" height="32" rx="6" fill="#f4c95d"/><rect x="128" y="146" width="74" height="10" fill="#e2532d"/><rect x="222" y="146" width="74" height="10" fill="#e2532d"/>`,
+  city:()=>sky('#ffd9b0','#9fc7e8')+sun(320,64)+`<rect y="210" width="400" height="50" fill="#cdb48a"/><path d="M130 210 V100 h20 v-10 h16 v10 h16 v-10 h16 v10 h16 v-10 h16 v10 h20 V210Z" fill="#c4613e"/><rect x="186" y="150" width="28" height="60" rx="14" fill="#7a3b25"/><rect x="152" y="120" width="12" height="18" fill="#14365e" opacity=".6"/><rect x="236" y="120" width="12" height="18" fill="#14365e" opacity=".6"/>`+[50,340].map(x=>`<g transform="translate(${x} 210)"><rect x="-3" y="-70" width="6" height="70" fill="#8a6a46"/><path d="M0 -70 q-30 -4 -40 10 M0 -70 q30 -4 40 10 M0 -70 q-20 -20 -34 -14 M0 -70 q20 -20 34 -14" stroke="#2f6b4a" stroke-width="8" fill="none" stroke-linecap="round"/></g>`).join(''),
+  golf:()=>sky('#e0f0ff','#a7d0ec')+sun(70,60)+pyr(130,true)+sea(150)+`<path d="M0 175 Q200 150 400 180 V260 H0Z" fill="#6fae5a"/><ellipse cx="240" cy="210" rx="80" ry="18" fill="#8fd07a"/><rect x="252" y="160" width="3" height="50" fill="#fff"/><path d="M255 160 l26 8 l-26 8Z" fill="#e2532d"/>`+pine(60,214)+pine(110,206,.8)+pine(370,214,.9),
+  cove:()=>sky('#ffe6c2','#a6d0ee')+sun(200,70,20)+`<path d="M0 120 Q80 150 140 220 V260 H0Z" fill="#a0673e"/><path d="M400 110 Q320 150 260 220 V260 H400Z" fill="#a0673e"/><path d="M140 220 Q200 200 260 220 V260 H140Z" fill="#1f5590"/><path d="M140 226 Q200 210 260 226" stroke="#f4dba8" stroke-width="8" fill="none"/>`+pine(40,140,.9)+pine(360,132,.9),
+  priory:()=>sky('#e9f0e4','#bcd6c0')+pyr(140,true)+`<path d="M0 260 V190 Q200 160 400 190 V260Z" fill="#4e7d3a"/><rect x="150" y="150" width="110" height="60" fill="#8c8478"/><path d="M146 150 L205 120 L264 150Z" fill="#6e665b"/><rect x="236" y="110" width="26" height="60" fill="#8c8478"/><path d="M232 110 L249 96 L266 110Z" fill="#6e665b"/><rect x="194" y="176" width="20" height="34" rx="10" fill="#3a3530"/>`+pine(90,200)+pine(320,204,.9),
+  road:()=>sky('#ffd7b0','#9bc4e6')+sun(330,60)+sea(160)+`<path d="M0 260 Q120 170 200 200 Q300 240 400 150 V260Z" fill="#a0673e"/><path d="M0 250 Q120 172 200 205 Q300 244 400 160" stroke="#3a3530" stroke-width="10" fill="none"/><path d="M0 250 Q120 172 200 205 Q300 244 400 160" stroke="#fff" stroke-width="2" stroke-dasharray="10 10" fill="none"/>`+houses(40,170,3),
+  rain:()=>sky('#8ea3b8','#c9d4df')+`<ellipse cx="120" cy="70" rx="70" ry="26" fill="#eef2f6"/><ellipse cx="260" cy="60" rx="80" ry="30" fill="#eef2f6"/>`+Array.from({length:22},(_,i)=>`<path d="M${20+i*18} ${110+(i%4)*14} l-6 14" stroke="#5b7fa6" stroke-width="3" stroke-linecap="round"/>`).join('')+`<rect y="210" width="400" height="50" fill="#7d8a96"/><path d="M130 210 V130 h140 V210Z" fill="#c4613e"/><rect x="186" y="160" width="28" height="50" rx="14" fill="#7a3b25"/>`
+};
+const svg=k=>`<svg viewBox="0 0 400 260" preserveAspectRatio="xMidYMid slice" role="img" aria-hidden="true">${S[k]()}</svg>`;
+document.getElementById('lockArt').innerHTML=svg('coast');
+document.getElementById('heroArt').innerHTML=svg('castle');
+document.getElementById('hotelArt').innerHTML=svg('hotel');
+
+/* Galería del hotel: lee public/fotos/fotos.json (se genera solo en cada deploy). Sin fotos, se queda la ilustración. */
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+fetch('fotos/fotos.json',{cache:'no-cache'}).then(r=>r.ok?r.json():[]).then(F=>{
+  if(!Array.isArray(F)||!F.length)return;
+  const src=f=>'fotos/'+encodeURIComponent(f.src);
+  const g=document.getElementById('gal'),many=F.length>1;
+  g.setAttribute('aria-label','Fotos del château');
+  g.innerHTML=`<div class="strip" id="strip" tabindex="0" aria-label="Fotos del château${many?', desliza para ver más':''}">${F.map((f,i)=>`<button data-i="${i}" aria-label="Ampliar: ${esc(f.alt)}"><img src="${src(f)}" alt="${esc(f.alt)}"${i?' loading="lazy"':''}></button>`).join('')}</div>`+
+   (many?`<div class="bar"><button id="gPrev" aria-label="Foto anterior">←</button><button id="gNext" aria-label="Foto siguiente">→</button><span class="n" id="gN" aria-live="polite"></span></div><div class="thumbs" id="thumbs">${F.map((f,i)=>`<button data-t="${i}" aria-label="Ver foto ${i+1}: ${esc(f.alt)}"><img src="${src(f)}" alt="" loading="lazy"></button>`).join('')}</div>`:'');
+  const strip=document.getElementById('strip'),lb=document.getElementById('lb'),lbImg=lb.querySelector('img'),lbCap=document.getElementById('lbCap');
+  let cur=0;
+  const mark=()=>{if(!many)return;document.getElementById('gN').textContent=`${cur+1} / ${F.length}`;
+    document.querySelectorAll('#thumbs button').forEach((b,i)=>{b.setAttribute('aria-current',i===cur);if(i===cur)b.scrollIntoView({block:'nearest',inline:'nearest'})})};
+  const go=i=>{cur=(i+F.length)%F.length;strip.scrollTo({left:cur*strip.clientWidth,behavior:'smooth'});mark()};
+  strip.addEventListener('scroll',()=>{const i=Math.round(strip.scrollLeft/strip.clientWidth);if(i!==cur){cur=i;mark()}},{passive:true});
+  strip.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){e.preventDefault();go(cur+1)}if(e.key==='ArrowLeft'){e.preventDefault();go(cur-1)}});
+  if(many){document.getElementById('gPrev').onclick=()=>go(cur-1);document.getElementById('gNext').onclick=()=>go(cur+1);
+    document.getElementById('thumbs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b)go(+b.dataset.t)})}
+  const show=()=>{lbImg.src=src(F[cur]);lbImg.alt=F[cur].alt;lbCap.textContent=F[cur].alt+(many?` · ${cur+1} / ${F.length}`:'')};
+  strip.addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(!b)return;cur=+b.dataset.i;show();lb.showModal()});
+  lb.querySelector('.lp').hidden=lb.querySelector('.ln').hidden=!many;
+  lb.addEventListener('click',e=>{if(e.target.closest('.x')||e.target===lb)lb.close();if(e.target.closest('.lp')){go(cur-1);show()}if(e.target.closest('.ln')){go(cur+1);show()}});
+  lb.addEventListener('keydown',e=>{if(!many)return;if(e.key==='ArrowRight'){go(cur+1);show()}if(e.key==='ArrowLeft'){go(cur-1);show()}});
+  mark();
+}).catch(()=>{});
+
+/* Juego */
+const Q=[
+ {q:'Primera pista: ¿en qué país nos despertamos el sábado?',o:['Italia','Francia','Portugal','Andorra'],a:1,h:'Casi: está a menos de dos horas en coche y allí se dice "bonjour".'},
+ {q:'Allí, además del francés, mucha gente habla otro idioma. ¿Cuál?',o:['Euskera','Italiano','Catalán','Occitano'],a:2,h:'Es la Cataluña del Norte: lo vas a entender perfectamente.'},
+ {q:'Desde la terraza del desayuno se ven unas montañas nevadas. ¿Cuáles?',o:['Los Alpes','Picos de Europa','Los Pirineos','Sierra Nevada'],a:2,h:'Son las que separan Cataluña de Francia.'},
+ {q:'La montaña más famosa que veremos es sagrada para los catalanes. ¿Cuál es?',o:['Montserrat','El Canigó','El Aneto','El Montseny'],a:1,h:'En lo alto se enciende la llama de Sant Joan cada junio.'},
+ {q:'Por allí sopla a menudo un viento del norte muy fuerte. ¿Cómo se llama?',o:['Siroco','Levante','Tramontana','Mistral'],a:2,h:'Es el mismo viento que despeina Cadaqués.'},
+ {q:'La costa a la que vamos tiene nombre de color. ¿Cuál?',o:['Côte d\'Azur','Côte Vermeille','Côte d\'Argent','Côte d\'Opale'],a:1,h:'Bermellón: por el color de sus rocas.'},
+ {q:'Cerca hay un pueblo de mar que enamoró a un pintor. ¿A quién?',o:['Van Gogh','Matisse','Monet','Velázquez'],a:1,h:'Pintó allí en 1905 con colores tan fuertes que los llamaron "fieras" (fauves).'},
+ {q:'Ese pueblo es famoso por un producto del mar. ¿Cuál?',o:['Las ostras','Las anchoas','Las sardinas en lata','El caviar'],a:1,h:'Pequeñas, saladas y en conserva desde hace siglos.'},
+ {q:'Última pista: ¿dónde vamos a dormir?',o:['En un barco','En un castillo','En una cabaña','En un hotel de playa'],a:1,h:'Piensa en torres, piedra y siglos de historia.'}
+];
+let qi=0;
+const lock=document.getElementById('lock'),qc=document.getElementById('qcard'),dots=document.getElementById('dots');
+const drawDots=()=>{dots.innerHTML=Q.map((_,i)=>`<i class="${i<qi?'on':''}"></i>`).join('')};
+const ask=()=>{drawDots();const it=Q[qi];qc.innerHTML=`<h3>${it.q}</h3><div class="opts">${it.o.map((o,i)=>`<button data-i="${i}">${o}</button>`).join('')}</div><p class="hint" id="hint" aria-live="polite"></p>`};
+const reveal=()=>{qi=Q.length;drawDots();qc.innerHTML=`<div class="reveal"><p>¡Todo bien! Nos vamos al…</p><div class="big">Château d'Ortaffa</div><p>Un castillo en el Rosellón francés, del viernes 12 al domingo 14 de febrero.</p><button class="btn" id="enter">Ver el viaje</button></div>`;document.getElementById('enter').focus()};
+qc.addEventListener('click',e=>{
+  if(e.target.id==='enter'){store.set('ortaffa-ok','1');lock.classList.add('gone');window.scrollTo(0,0);return}
+  const b=e.target.closest('button[data-i]');if(!b)return;
+  const it=Q[qi];
+  if(+b.dataset.i===it.a){b.classList.add('yes');qi++;setTimeout(()=>qi<Q.length?ask():reveal(),550)}
+  else{b.classList.remove('no');void b.offsetWidth;b.classList.add('no');document.getElementById('hint').textContent=it.h}
+});
+if(store.get('ortaffa-ok')==='1'){lock.classList.add('gone')}else{ask()}
+document.getElementById('replay').addEventListener('click',()=>{qi=0;lock.classList.remove('gone');ask()});
+
+/* Cuenta atrás */
+const target=new Date(2027,1,12,14,30);
+const cd=document.getElementById('count');
+const tick=()=>{let ms=target-new Date();if(ms<=0){cd.innerHTML='<div><b>¡Hoy!</b><span>nos vamos</span></div>';return}
+  const d=Math.floor(ms/864e5),h=Math.floor(ms/36e5)%24,m=Math.floor(ms/6e4)%60;
+  cd.innerHTML=`<div><b>${d}</b><span>días</span></div><div><b>${h}</b><span>horas</span></div><div><b>${m}</b><span>minutos</span></div>`};
+tick();const timer=setInterval(tick,30000);
+
+/* Días */
+const li=a=>a.map(([t,s,d])=>`<li><time>${t}</time><div><strong>${s}</strong><span>${d}</span></div></li>`).join('');
+document.getElementById('tlFri').innerHTML=li([
+ ['14:30','Salida de Barcelona','AP-7 hacia La Jonquera. Unos 1 h 50 hasta Ortaffa.'],
+ ['16:20','Parada en Elne (opcional)','A 5 minutos del hotel: la catedral románica y su claustro, uno de los más bonitos del sur de Francia. Mirad antes la hora de cierre de invierno.'],
+ ['17:30','Llegada al Château d\'Ortaffa','Michelle os espera antes de las 18:00. Instalaos en la Grande Chambre Baroque.'],
+ ['18:15','Terraza al anochecer','Los tejados del pueblo y los Pirineos con la última luz.'],
+ ['20:30','Cena tranquila cerca','Elne y Argelès están a 5–12 minutos, y Collioure a unos 20. Reservad aunque sea viernes.']
+]);
+const P=[
+ {id:'mar',t:'Costa Vermeille',art:'coast',why:'Mar, pueblos de colores y vino de Banyuls. Es el plan más bonito si hace sol.',s:[
+  ['9:30','Desayuno en la terraza','Sin prisa: es uno de los puntos fuertes de la casa.'],
+  ['10:15','Collioure','El campanario junto al mar, el Château Royal y el camino de los pintores fauvistas. Comprad anchoas de Collioure.'],
+  ['12:00','Fort Saint-Elme','Fortaleza sobre Collioure con vistas a toda la costa. Si está cerrada, el mirador del camino ya merece la pena.'],
+  ['13:30','Comida en Port-Vendres','Puerto pesquero a 5 minutos: pescado del día.'],
+  ['15:30','Anse de Paulilles','Una cala con un paseo fácil junto al mar, en una antigua fábrica de dinamita.'],
+  ['16:30','Banyuls-sur-Mer','Cata de vino dulce de Banyuls, por ejemplo en el Cellier des Templiers.'],
+  ['18:00','Atardecer en Collioure','La luz rosa sobre el campanario.'],
+  ['21:00','Cena de víspera de San Valentín','Reservada con semanas de antelación.']]},
+ {id:'arte',t:'Arte y pueblos',art:'village',why:'Mercado, Picasso y Matisse, un pueblo medieval y una bodega gigante. Va bien con cualquier tiempo.',s:[
+  ['10:00','Mercado de Céret','El mercado del sábado por la mañana y el Pont du Diable, un puente medieval de un solo arco.'],
+  ['11:30','Museo de Arte Moderno de Céret','Obras de Picasso, Chagall y Matisse en un museo pequeño y muy bonito.'],
+  ['13:30','Comida en Céret','Bajo los plátanos del centro.'],
+  ['15:30','Castelnou','Pueblo medieval con castillo, de "los más bonitos de Francia", con vistas al Canigó.'],
+  ['17:00','Caves Byrrh, en Thuir','Visita a la bodega con la cuba de roble más grande del mundo. Comprobad el horario de invierno.'],
+  ['21:00','Cena de víspera de San Valentín','Reservada con antelación.']]},
+ {id:'golf',t:'Golf y mar',art:'golf',why:'Una vuelta de golf por la mañana y la tarde en Collioure.',s:[
+  ['9:30','Saint-Cyprien Golf Resort','A 15 minutos. Recorrido de 18 hoyos entre el mar y la laguna, con el Canigó al fondo. Green fee de unos 86 € por persona; hay que reservar y llevar licencia.'],
+  ['14:00','Comida en el club o en el puerto de Saint-Cyprien',''],
+  ['16:00','Collioure','Paseo por el casco y el puerto.'],
+  ['18:00','Atardecer junto al campanario',''],
+  ['21:00','Cena de víspera de San Valentín','Reservada con antelación.']]},
+ {id:'monte',t:'Montaña',art:'train',why:'Paisajes increíbles hacia el Canigó. Es el plan con más coche.',s:[
+  ['10:00','Orgues d\'Ille-sur-Têt','Chimeneas de hadas: un paisaje de otro planeta con un paseo corto.'],
+  ['12:00','Villefranche-de-Conflent','Pueblo amurallado de Vauban, Patrimonio de la UNESCO. Si funciona ese día, ved pasar el Tren Amarillo.'],
+  ['13:30','Comida en Villefranche',''],
+  ['15:30','Prieuré de Serrabona','Priorato románico escondido en el monte, con una tribuna de mármol rosa.'],
+  ['18:00','Vuelta a Ortaffa','Una hora aproximadamente.'],
+  ['21:00','Cena de víspera de San Valentín','Reservada con antelación.']]},
+ {id:'lluvia',t:'Si llueve',art:'rain',why:'Todo bajo techo y a poca distancia.',s:[
+  ['10:00','Perpiñán','El Palacio de los Reyes de Mallorca y el Castillet, con un café en el centro.'],
+  ['13:00','Comida en Perpiñán',''],
+  ['15:30','Caves Byrrh, en Thuir','La bodega de la cuba gigante.'],
+  ['17:30','Museo de Céret o el claustro de Elne','Según la hora de cierre.'],
+  ['21:00','Cena de víspera de San Valentín','Reservada con antelación.']]}
+];
+const D=[
+ {id:'costa',t:'Por la costa',art:'road',why:'La vuelta más bonita: la carretera de curvas de Banyuls hasta Portbou y comida en Cadaqués. Llegada a Barcelona hacia las 19:00.',s:[
+  ['10:30','Salida del château',''],['11:15','Banyuls → Cerbère → Portbou','Miradores sobre el mar en cada curva.'],['13:30','Comida en Cadaqués','O subida a Sant Pere de Rodes.'],['17:00','Vuelta a Barcelona','Unas 2 h 15 desde Cadaqués.']]},
+ {id:'mercado',t:'Mercado en Collioure',art:'coast',why:'Un último paseo por Collioure y vuelta directa por autopista.',s:[
+  ['10:30','Salida del château',''],['11:00','Collioure','El domingo por la mañana suele haber mercado.'],['13:30','Comida junto al mar',''],['16:00','Vuelta por la AP-7','Unas 2 h hasta Barcelona.']]},
+ {id:'calma',t:'Tranquilo',art:'cloister',why:'Desayuno largo, una visita corta y en casa temprano.',s:[
+  ['9:30','Desayuno largo en la terraza',''],['11:00','Claustro de Elne','Si no lo visteis el viernes.'],['12:30','Vuelta a Barcelona','Llegada a la hora de comer.']]}
+];
+const tabs=(box,tb,list,key)=>{
+  const draw=id=>{const p=list.find(x=>x.id===id)||list[0];
+    document.getElementById(tb).innerHTML=list.map(x=>`<button role="tab" aria-selected="${x.id===p.id}" data-id="${x.id}">${x.t}${store.get(key)===x.id?' ★':''}</button>`).join('');
+    document.getElementById(box).innerHTML=`<div class="plan"><div><h3>${p.t}</h3><p class="why">${p.why}</p><ol class="tl">${li(p.s)}</ol><div class="pick"><button class="btn" data-pick="${p.id}">Nos quedamos con este</button>${store.get(key)===p.id?'<span class="chosen">Elegido ✓</span>':''}</div></div><div class="art">${svg(p.art)}</div></div>`;};
+  document.getElementById(tb).addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(b)draw(b.dataset.id)});
+  document.getElementById(box).addEventListener('click',e=>{const b=e.target.closest('[data-pick]');if(b){store.set(key,b.dataset.pick);draw(b.dataset.pick)}});
+  draw(store.get(key)||list[0].id);
+};
+tabs('planBox','tabs',P,'ortaffa-sab');
+tabs('sunBox','tabsSun',D,'ortaffa-dom');
+
+/* Lugares */
+const L=[
+ ['Collioure','mar','coast','20 min','El pueblo más bonito de la costa: campanario junto al mar, castillo real, anchoas y la luz que pintó Matisse.','Collioure'],
+ ['Fort Saint-Elme','mar','fort','25 min','Fortaleza del siglo XVI sobre Collioure y Port-Vendres, con una de las mejores vistas de la Côte Vermeille.','Fort Saint-Elme Collioure'],
+ ['Anse de Paulilles','mar','cove','25 min','Cala protegida con un paseo junto al mar en una antigua fábrica de dinamita.','Anse de Paulilles'],
+ ['Banyuls-sur-Mer','mar','vines','30 min','Viñedos en terrazas que bajan al mar y el vino dulce de Banyuls.','Banyuls-sur-Mer'],
+ ['Elne','pueblos','cloister','5 min','Catedral románica y claustro de mármol, a un paso del hotel.','Cloître Elne'],
+ ['Céret','pueblos','bridge','30 min','Museo de Arte Moderno con Picasso y Matisse, el Pont du Diable y mercado los sábados.','Céret Pont du Diable'],
+ ['Castelnou','pueblos','village','35 min','Pueblo medieval de piedra con castillo y vistas al Canigó.','Castelnou village'],
+ ['Caves Byrrh','pueblos','cellar','30 min','Bodega en Thuir con la cuba de roble más grande del mundo.','Caves Byrrh Thuir'],
+ ['Perpiñán','pueblos','city','20 min','El Castillet, el Palacio de los Reyes de Mallorca y ambiente catalán.','Perpignan Castillet'],
+ ['Orgues d\'Ille-sur-Têt','monte','rocks','45 min','Chimeneas de hadas esculpidas por la erosión, como de otro planeta.','Orgues Ille-sur-Têt'],
+ ['Villefranche-de-Conflent','monte','train','1 h 10','Pueblo amurallado (UNESCO) y salida del Tren Amarillo.','Villefranche-de-Conflent'],
+ ['Prieuré de Serrabona','monte','priory','55 min','Priorato románico escondido en el bosque, con una tribuna de mármol rosa.','Prieuré de Serrabona'],
+ ['Golf de Saint-Cyprien','mar','golf','15 min','27 hoyos entre el mar y la laguna, con vistas al Canigó.','Golf Saint-Cyprien'],
+ ['Cadaqués y Portbou','vuelta','road','1 h 45','La carretera de la costa de vuelta a casa, con comida en Cadaqués.','Cadaqués']
+];
+const F=[['todo','Todo'],['mar','Mar'],['pueblos','Pueblos'],['monte','Montaña'],['vuelta','De vuelta']];
+const rail=document.getElementById('rail'),fl=document.getElementById('filters');
+const enc=encodeURIComponent;
+const drawRail=f=>{fl.innerHTML=F.map(([k,n])=>`<button aria-pressed="${k===f}" data-f="${k}">${n}</button>`).join('');
+  rail.innerHTML=L.filter(x=>f==='todo'||x[1]===f).map(([n,,a,km,d,q])=>`<article class="pc"><div class="pic">${svg(a)}</div><div class="tx"><span class="km">${km} desde el château</span><h3>${n}</h3><p>${d}</p><div class="row"><a href="https://www.google.com/search?tbm=isch&q=${enc(q)}" target="_blank" rel="noopener">Ver fotos</a><a href="https://www.google.com/maps/search/?api=1&query=${enc(q)}" target="_blank" rel="noopener">Mapa</a></div></div></article>`).join('');rail.scrollTo({left:0})};
+fl.addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(b)drawRail(b.dataset.f)});
+drawRail('todo');
+const step=dir=>rail.scrollBy({left:dir*(rail.querySelector('.pc')?.offsetWidth+16||300),behavior:'smooth'});
+document.getElementById('prev').addEventListener('click',()=>step(-1));
+document.getElementById('next').addEventListener('click',()=>step(1));
+rail.addEventListener('keydown',e=>{if(e.key==='ArrowRight')step(1);if(e.key==='ArrowLeft')step(-1)});
+
+/* Listas */
+const checks=(id,items)=>{const el=document.getElementById(id);
+  el.innerHTML=items.map((t,i)=>{const k=`ortaffa-${id}-${i}`;return `<li><label><input type="checkbox" data-k="${k}" ${store.get(k)==='1'?'checked':''}> ${t}</label></li>`}).join('');
+  el.addEventListener('change',e=>{const c=e.target;if(c.dataset.k)store.set(c.dataset.k,c.checked?'1':'0')})};
+checks('todo',['Cena del sábado 13 (San Valentín)','Cena del viernes 12','Golf de Saint-Cyprien (si hay golf)','Cata o visita a una bodega','Confirmar si el desayuno va incluido']);
+checks('bag',['DNI de los dos','Cortavientos y abrigo','Calzado cómodo para caminar','Cargador del coche','Bañador por si hay sol','Bolsa para el vino y las anchoas']);
+}
+</script>
+</body>
+</html>

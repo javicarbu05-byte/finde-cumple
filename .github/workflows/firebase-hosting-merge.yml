@@ -1,0 +1,44 @@
+name: Deploy a Firebase Hosting
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  checks: write
+  pull-requests: write
+
+concurrency:
+  group: firebase-deploy
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Generar la lista de fotos de la galería
+        run: node scripts/generar-fotos-json.js
+
+      - name: Comprobar que existe el secreto de Firebase
+        env:
+          SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_ESCAPADA_ORTAFFA }}
+        run: |
+          if [ -z "$SA" ]; then
+            echo "::error::Falta el secreto FIREBASE_SERVICE_ACCOUNT_ESCAPADA_ORTAFFA. Ejecuta 'firebase init hosting:github' (ver README)."
+            exit 1
+          fi
+
+      - uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          repoToken: ${{ secrets.GITHUB_TOKEN }}
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_ESCAPADA_ORTAFFA }}
+          channelId: live
+          projectId: escapada-ortaffa

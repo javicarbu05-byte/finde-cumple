@@ -1,0 +1,5 @@
+# Se genera solo antes de cada deploy
+public/fotos/fotos.json
+.firebase/
+firebase-debug.log*
+node_modules/
